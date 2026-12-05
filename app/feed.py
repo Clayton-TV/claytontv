@@ -15,6 +15,7 @@ from django.core.paginator import Paginator
 from django.db.models import F
 
 from app.cards import video_card_props
+from app.pagination import get_page
 from catalogue.models.series import Series
 from catalogue.models.video import Video
 
@@ -35,7 +36,7 @@ def latest_feed(page_num, today=None):
         )
     )
     paginator = Paginator(talks, PER_PAGE)
-    page = paginator.get_page(page_num)
+    page = get_page(paginator, page_num)
     videos = list(page.object_list)
 
     groups = [

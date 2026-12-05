@@ -18,19 +18,27 @@ const props = defineProps({
     description: {
         type: String,
     },
+    page: {
+        type: Number,
+        default: null,
+    },
     has_prev_page: {
         type: Boolean,
     },
     has_next_page: {
         type: Boolean,
     },
+    num_pages: {
+        type: Number,
+        default: 1,
+    },
 });
 
 // The query lives in the ?search= param (set by CommandPalette). usePage().url is
 // reactive, so this recomputes on every Inertia navigation — including a repeat
 // search from the global palette that REUSES this page component (no remount).
-const page = usePage();
-const query = computed(() => new URLSearchParams(page.url.split('?')[1] ?? '').get('search') ?? '');
+const inertiaPage = usePage();
+const query = computed(() => new URLSearchParams(inertiaPage.url.split('?')[1] ?? '').get('search') ?? '');
 
 // Fire search_performed when the search TERM changes (initial load + each new
 // search) but not on pagination — paging changes ?page=, not ?search=. Search is
@@ -82,8 +90,10 @@ watch(
         <div class="mt-10">
             <VideoCardGrid
                 :videos
+                :page
                 :has_prev_page
                 :has_next_page
+                :num_pages
                 track-context="search"
                 :track-query="query"
                 empty-title="No matching videos"

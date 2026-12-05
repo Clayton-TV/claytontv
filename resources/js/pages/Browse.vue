@@ -12,6 +12,10 @@ defineProps({
     description: {
         type: String,
     },
+    page: {
+        type: Number,
+        default: null,
+    },
     has_prev_page: {
         type: Boolean,
     },
@@ -31,6 +35,7 @@ defineProps({
             :videos="videos"
             :title="title"
             :description="description ?? `Browsing videos under ` + title"
+            :page
             :has_prev_page
             :has_next_page
             :num_pages

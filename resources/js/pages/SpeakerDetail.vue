@@ -10,6 +10,7 @@ defineProps({
     speaker: { type: Object, required: true },
     series: { type: Array, default: null },
     videos: { type: Array, default: () => [] },
+    page: { type: Number, default: null },
     has_prev_page: { type: Boolean },
     has_next_page: { type: Boolean },
     num_pages: { type: Number },
@@ -76,7 +77,7 @@ const initials = (name) =>
                 </li>
             </ul>
             <div class="mt-10">
-                <PaginationNav :num-pages="num_pages" :has-prev-page="has_prev_page" :has-next-page="has_next_page" />
+                <PaginationNav :page="page" :num-pages="num_pages" :has-prev-page="has_prev_page" :has-next-page="has_next_page" />
             </div>
         </section>
     </div>
