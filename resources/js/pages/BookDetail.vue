@@ -9,6 +9,7 @@ const props = defineProps({
     chapters: { type: Array, default: () => [] },
     selected_chapter: { type: Number, default: null },
     videos: { type: Array, default: () => [] },
+    page: { type: Number, default: null },
     has_prev_page: { type: Boolean },
     has_next_page: { type: Boolean },
     num_pages: { type: Number },
@@ -95,7 +96,7 @@ const bookCode = () => decodeURIComponent(window.location.pathname.split('/').po
                 No teaching on {{ book.name }} {{ selected_chapter }} yet.
             </p>
             <div class="mt-10">
-                <PaginationNav :num-pages="num_pages" :has-prev-page="has_prev_page" :has-next-page="has_next_page" />
+                <PaginationNav :page="page" :num-pages="num_pages" :has-prev-page="has_prev_page" :has-next-page="has_next_page" />
             </div>
         </section>
     </div>

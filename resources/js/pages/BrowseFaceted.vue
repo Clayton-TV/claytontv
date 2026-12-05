@@ -15,6 +15,7 @@ const props = defineProps({
     facets: { type: Object, required: true },
     active: { type: Object, required: true },
     total: { type: Number, default: 0 },
+    page: { type: Number, default: null },
     has_prev_page: { type: Boolean, default: false },
     has_next_page: { type: Boolean, default: false },
     num_pages: { type: Number },
@@ -75,7 +76,7 @@ const filtersOpen = ref(false);
                 />
                 <!-- Own pagination so the filter query is preserved across pages -->
                 <div v-if="videos.length" class="mt-6">
-                    <PaginationNav :num-pages="num_pages" :has-prev-page="has_prev_page" :has-next-page="has_next_page" />
+                    <PaginationNav :page="page" :num-pages="num_pages" :has-prev-page="has_prev_page" :has-next-page="has_next_page" />
                 </div>
             </div>
         </div>

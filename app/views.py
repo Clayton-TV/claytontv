@@ -13,6 +13,7 @@ from app.auth import can_edit_content
 from app.browse import browse_props
 from app.cards import video_card_props
 from app.feed import latest_feed
+from app.pagination import get_page
 from app.sanitize import sanitize_description
 from catalogue import search as search_index
 from catalogue.ingest.normalize import clean_name, clean_topic_name
@@ -128,7 +129,7 @@ def browse_all_livestreams(request):
         page_num = 1
     livestreams = Video.objects.published().filter(is_livestream=True).order_by(RECENT_FIRST)
     paginator = Paginator(livestreams, pagination_per_page)
-    paginated = paginator.page(page_num)
+    paginated = get_page(paginator, page_num)
     return render(
         request,
         "Services",
@@ -137,7 +138,7 @@ def browse_all_livestreams(request):
             "live": live_streams(),
             "upcoming": upcoming_streams(),
             "past": video_card_props(paginated.object_list),
-            "page": page_num,
+            "page": paginated.number,
             "num_pages": paginator.num_pages,
             "has_prev_page": paginated.has_previous(),
             "has_next_page": paginated.has_next(),
@@ -293,6 +294,8 @@ def _search_typesense(searchquery, page_num):
         "title": f"Search for '{searchquery}'",
         "description": f"Found {found} {'video' if found == 1 else 'videos'} (page {page_num} of {total_pages})",
         "videos": video_card_props(ordered),
+        "page": page_num,
+        "num_pages": total_pages,
         "has_prev_page": page_num > 1,
         "has_next_page": page_num * pagination_per_page < found,
     }
@@ -315,19 +318,21 @@ def _search_orm(searchquery, page_num):
         v for v in Video.objects.published().filter(description__icontains=searchquery) if v not in video_results
     ]
     paginator = Paginator(video_results, pagination_per_page)
-    paginated = paginator.page(page_num)
+    paginated = get_page(paginator, page_num)
     description = (
         f"Found {len(video_results)} {'video' if len(video_results) == 1 else 'videos'} "
-        f"(page {page_num} of {paginator.num_pages})"
+        f"(page {paginated.number} of {paginator.num_pages})"
     )
     props = {
         "title": f"Search for '{searchquery}'",
         "description": description,
         "videos": video_card_props(paginated.object_list),
+        "page": paginated.number,
+        "num_pages": paginator.num_pages,
         "has_prev_page": paginated.has_previous(),
         "has_next_page": paginated.has_next(),
     }
-    if page_num == 1:
+    if paginated.number == 1:
         category_results = []
         for model, model_name in [
             (Channel, "Channels"),
@@ -510,7 +515,7 @@ def browse_bible_book(request, id):
         page_num = int(request.GET.get("page", 1))
     except ValueError:
         page_num = 1
-    paginated = paginator.page(page_num)
+    paginated = get_page(paginator, page_num)
     return render(
         request,
         "BookDetail",
@@ -526,6 +531,7 @@ def browse_bible_book(request, id):
             "videos": paginated.object_list,
             "has_prev_page": paginated.has_previous(),
             "has_next_page": paginated.has_next(),
+            "page": paginated.number,
             "num_pages": paginator.num_pages,
         },
     )
@@ -553,16 +559,17 @@ def browse_channel(request, id):
         page_num = int(request.GET.get("page", 1))
     except ValueError:
         page_num = 1
-    paginated = paginator.page(page_num)
+    paginated = get_page(paginator, page_num)
     return render(
         request,
         "Browse",
         {
             "title": f"Channel: {decoded_id}",
-            "description": f"{channel.summary} (page {page_num} of {paginator.num_pages})",
+            "description": f"{channel.summary} (page {paginated.number} of {paginator.num_pages})",
             "videos": video_card_props(paginated.object_list),
             "has_prev_page": paginated.has_previous(),
             "has_next_page": paginated.has_next(),
+            "page": paginated.number,
             "num_pages": paginator.num_pages,
         },
     )
@@ -590,16 +597,17 @@ def browse_demographic(request, id):
         page_num = int(request.GET.get("page", 1))
     except ValueError:
         page_num = 1
-    paginated = paginator.page(page_num)
+    paginated = get_page(paginator, page_num)
     return render(
         request,
         "Browse",
         {
             "title": f"Demographic: {decoded_id}",
-            "description": f"{demographic.summary} (page {page_num} of {paginator.num_pages})",
+            "description": f"{demographic.summary} (page {paginated.number} of {paginator.num_pages})",
             "videos": video_card_props(paginated.object_list),
             "has_prev_page": paginated.has_previous(),
             "has_next_page": paginated.has_next(),
+            "page": paginated.number,
             "num_pages": paginator.num_pages,
         },
     )
@@ -627,16 +635,17 @@ def browse_ministry(request, id):
         page_num = int(request.GET.get("page", 1))
     except ValueError:
         page_num = 1
-    paginated = paginator.page(page_num)
+    paginated = get_page(paginator, page_num)
     return render(
         request,
         "Browse",
         {
             "title": f"Ministry: {decoded_id}",
-            "description": f"{ministry.summary} (page {page_num} of {paginator.num_pages})",
+            "description": f"{ministry.summary} (page {paginated.number} of {paginator.num_pages})",
             "videos": video_card_props(paginated.object_list),
             "has_prev_page": paginated.has_previous(),
             "has_next_page": paginated.has_next(),
+            "page": paginated.number,
             "num_pages": paginator.num_pages,
         },
     )
@@ -658,7 +667,7 @@ def series_index(request):
         page_num = int(request.GET.get("page", 1))
     except ValueError:
         page_num = 1
-    paginated = paginator.page(page_num)
+    paginated = get_page(paginator, page_num)
 
     return render(
         request,
@@ -677,6 +686,7 @@ def series_index(request):
             "total": paginator.count,
             "has_prev_page": paginated.has_previous(),
             "has_next_page": paginated.has_next(),
+            "page": paginated.number,
             "num_pages": paginator.num_pages,
         },
     )
@@ -867,7 +877,7 @@ def browse_series(request, id):
         page_num = int(request.GET.get("page", 1))
     except ValueError:
         page_num = 1
-    paginated = paginator.page(page_num)
+    paginated = get_page(paginator, page_num)
 
     start_episode = episodes.first()
     # Total runtime across the whole series (all pages), where durations exist.
@@ -897,9 +907,10 @@ def browse_series(request, id):
                 }
                 for v in paginated.object_list
             ],
-            "page_start": (page_num - 1) * 50,
+            "page_start": (paginated.number - 1) * 50,
             "has_prev_page": paginated.has_previous(),
             "has_next_page": paginated.has_next(),
+            "page": paginated.number,
             "num_pages": paginator.num_pages,
         },
     )
@@ -924,7 +935,7 @@ def browse_speaker(request, id):
         page_num = int(request.GET.get("page", 1))
     except ValueError:
         page_num = 1
-    paginated = paginator.page(page_num)
+    paginated = get_page(paginator, page_num)
 
     def series():
         # Series this speaker features in: series whose videos include theirs.
@@ -947,6 +958,7 @@ def browse_speaker(request, id):
             "videos": video_card_props(paginated.object_list),
             "has_prev_page": paginated.has_previous(),
             "has_next_page": paginated.has_next(),
+            "page": paginated.number,
             "num_pages": paginator.num_pages,
         },
     )
@@ -974,16 +986,17 @@ def browse_topic(request, id):
         page_num = int(request.GET.get("page", 1))
     except ValueError:
         page_num = 1
-    paginated = paginator.page(page_num)
+    paginated = get_page(paginator, page_num)
     return render(
         request,
         "Browse",
         {
             "title": f"Topic: {decoded_id}",
-            "description": f"{topic.summary} (page {page_num} of {paginator.num_pages})",
+            "description": f"{topic.summary} (page {paginated.number} of {paginator.num_pages})",
             "videos": video_card_props(paginated.object_list),
             "has_prev_page": paginated.has_previous(),
             "has_next_page": paginated.has_next(),
+            "page": paginated.number,
             "num_pages": paginator.num_pages,
         },
     )

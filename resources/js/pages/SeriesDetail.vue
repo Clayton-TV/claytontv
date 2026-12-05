@@ -9,6 +9,7 @@ const props = defineProps({
     episodes: { type: Array, default: () => [] },
     start_url: { type: String, default: null },
     page_start: { type: Number, default: 0 },
+    page: { type: Number, default: null },
     has_prev_page: { type: Boolean },
     has_next_page: { type: Boolean },
     num_pages: { type: Number },
@@ -74,7 +75,7 @@ const positionFor = (episode, index) => episode.number ?? props.page_start + ind
         </section>
 
         <div class="mt-10">
-            <PaginationNav :num-pages="num_pages" :has-prev-page="has_prev_page" :has-next-page="has_next_page" />
+            <PaginationNav :page="page" :num-pages="num_pages" :has-prev-page="has_prev_page" :has-next-page="has_next_page" />
         </div>
     </div>
 </template>

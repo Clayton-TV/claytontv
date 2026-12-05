@@ -9,6 +9,7 @@ data (0 linked), like the Video.series FK decoy. NEVER filter Video.series
 """
 
 from app.cards import video_card_props
+from app.pagination import get_page
 from catalogue.models import Bible_Book, Demographic, Speaker, Video
 from catalogue.models.video import published_count
 
@@ -104,14 +105,14 @@ def browse_props(request, ordering, per_page, paginator_cls):
     except ValueError:
         page_num = 1
     paginator = paginator_cls(filtered_videos(active, ordering), per_page)
-    page = paginator.page(page_num)
+    page = get_page(paginator, page_num)
     return {
         "title": "Browse",
         "videos": video_card_props(page.object_list),
         "facets": facet_options(active),
         "active": active,
         "total": paginator.count,
-        "page": page_num,
+        "page": page.number,
         "num_pages": paginator.num_pages,
         "has_prev_page": page.has_previous(),
         "has_next_page": page.has_next(),

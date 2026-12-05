@@ -13,8 +13,10 @@ defineProps({
     live: { type: Array, default: () => [] },
     upcoming: { type: Array, default: () => [] },
     past: { type: Array, default: () => [] },
+    page: { type: Number, default: null },
     has_prev_page: { type: Boolean, default: false },
     has_next_page: { type: Boolean, default: false },
+    num_pages: { type: Number, default: 1 },
 });
 
 const { entrance } = useEntrance();
@@ -105,8 +107,10 @@ const formatSchedule = (iso) => {
             <div class="mt-4">
                 <VideoCardGrid
                     :videos="past"
+                    :page
                     :has_prev_page
                     :has_next_page
+                    :num_pages
                     empty-title="No past services yet"
                     empty-message="Recorded services will appear here after they've been streamed."
                 />

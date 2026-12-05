@@ -3,13 +3,16 @@ import { router } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide-vue-next';
 import { onMounted } from 'vue';
 
-defineProps({
+// `page` is the page the server actually served (clamped); the URL is only a fallback.
+const props = defineProps({
+    page: { type: Number, default: null },
     hasPrevPage: { type: Boolean, default: false },
     hasNextPage: { type: Boolean, default: false },
     numPages: { type: Number, default: 1 },
 });
 
 const currentPage = () => {
+    if (props.page != null) return props.page;
     const match = window.location.search.match(/[?&]page=([0-9]+)/);
     const page = parseInt(match?.[1] ?? '1');
     return isNaN(page) ? 1 : page;

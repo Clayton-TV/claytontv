@@ -30,6 +30,10 @@ const props = defineProps({
         type: String,
         required: false,
     },
+    page: {
+        type: Number,
+        default: null,
+    },
     has_prev_page: {
         type: Boolean,
     },
@@ -91,7 +95,7 @@ const onResultClick = (video, index) => {
         </ul>
 
         <div class="mt-10">
-            <PaginationNav :num-pages="num_pages" :has-prev-page="has_prev_page" :has-next-page="has_next_page" />
+            <PaginationNav :page="page" :num-pages="num_pages" :has-prev-page="has_prev_page" :has-next-page="has_next_page" />
         </div>
     </section>
 </template>
