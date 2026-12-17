@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ALargeSmall } from 'lucide-vue-next';
+import { ALargeSmall, Minus, Plus } from 'lucide-vue-next';
 import { useTextScale } from '~/composables/useTextScale';
 
 // A−/A+ text resizing for the elderly-first audience. Adds to (never replaces)
@@ -15,7 +15,7 @@ const { increase, decrease, reset, canIncrease, canDecrease, isDefault } = useTe
             aria-label="Decrease text size"
             class="focus-visible:ring-ring text-muted-foreground enabled:hover:text-foreground enabled:hover:bg-accent inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded outline-none focus-visible:ring-2 disabled:cursor-default"
         >
-            <ALargeSmall class="h-3.5 w-3.5" aria-hidden="true" />
+            <Minus class="h-5 w-5" aria-hidden="true" />
         </button>
         <button
             @click="reset()"
@@ -31,7 +31,7 @@ const { increase, decrease, reset, canIncrease, canDecrease, isDefault } = useTe
             aria-label="Increase text size"
             class="focus-visible:ring-ring text-muted-foreground enabled:hover:text-foreground enabled:hover:bg-accent inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded outline-none focus-visible:ring-2 disabled:cursor-default"
         >
-            <ALargeSmall class="h-6 w-6" aria-hidden="true" />
+            <Plus class="h-5 w-5" aria-hidden="true" />
         </button>
     </div>
 </template>
