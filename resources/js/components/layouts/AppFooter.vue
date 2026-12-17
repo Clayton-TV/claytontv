@@ -92,18 +92,18 @@ const columns = [
             </div>
         </div>
         <div class="border-border border-t">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 lg:px-8">
-                <div class="text-muted-foreground flex items-center gap-3 text-xs">
+            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 lg:px-8">
+                <div class="text-muted-foreground flex items-center gap-4 text-xs">
                     <p>© {{ year }} Clayton TV</p>
                     <Link
                         href="/subscribe"
-                        class="focus-visible:ring-ring hover:text-foreground rounded transition-colors duration-150 outline-none focus-visible:ring-2"
+                        class="focus-visible:ring-ring text-foreground rounded transition-colors duration-150 outline-none hover:underline focus-visible:ring-2"
                     >
                         Stay in touch
                     </Link>
                     <Link
                         href="/studio"
-                        class="focus-visible:ring-ring hover:text-foreground rounded transition-colors duration-150 outline-none focus-visible:ring-2"
+                        class="focus-visible:ring-ring text-foreground rounded transition-colors duration-150 outline-none hover:underline focus-visible:ring-2"
                     >
                         {{ studioLabel }}
                     </Link>
@@ -111,18 +111,18 @@ const columns = [
                         v-if="cookieConsentEnabled"
                         type="button"
                         @click="reopenCookieSettings"
-                        class="focus-visible:ring-ring hover:text-foreground rounded underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+                        class="focus-visible:ring-ring text-foreground rounded underline-offset-4 outline-none hover:underline focus-visible:ring-2"
                     >
                         Cookie settings
                     </button>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <div class="flex items-center gap-2">
-                        <span class="text-muted-foreground text-xs">Theme</span>
+                        <span class="text-foreground text-xs">Theme</span>
                         <ThemeToggle />
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="text-muted-foreground text-xs">Text size</span>
+                        <span class="text-foreground text-xs">Text size</span>
                         <TextSizeControl />
                     </div>
                     <div class="flex gap-1">
