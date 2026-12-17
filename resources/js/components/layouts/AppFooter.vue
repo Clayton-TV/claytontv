@@ -62,7 +62,7 @@ const columns = [
                 </p>
             </div>
             <nav v-for="column in columns" :key="column.heading" :aria-label="column.heading">
-                <p class="text-muted-foreground text-xs font-semibold tracking-wider uppercase">{{ column.heading }}</p>
+                <p class="text-foreground text-xs font-semibold tracking-wider uppercase">{{ column.heading }}</p>
                 <ul class="mt-3 space-y-2">
                     <li v-for="link in column.links" :key="link.name">
                         <Link
@@ -75,7 +75,7 @@ const columns = [
                 </ul>
             </nav>
             <div>
-                <p class="text-muted-foreground text-xs font-semibold tracking-wider uppercase">Contact</p>
+                <p class="text-foreground text-xs font-semibold tracking-wider uppercase">Contact</p>
                 <address class="text-muted-foreground mt-3 text-sm leading-relaxed not-italic">
                     Clayton TV<br />
                     3 Osborne Road<br />
