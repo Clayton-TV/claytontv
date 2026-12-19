@@ -24,6 +24,8 @@ from .normalize import date_from_ref
 BASE_URL = os.environ.get("LEGACY_ADMIN_BASE_URL", "https://clayton.tv/adminsection")
 PAGE_SIZE = 50
 MAX_AUTO_PAGES = 200  # auto-depth runaway stop: 10,000 programmes
+RETRY_ATTEMPTS = 3
+RETRY_DELAY_SECONDS = 2
 
 
 class AdminAuthError(Exception):
@@ -75,7 +77,15 @@ def session_from_env():
 
 
 def fetch(session, path, _retried=False):
-    response = session.get(f"{BASE_URL}/{path}", timeout=30, allow_redirects=True)
+    for attempt in range(RETRY_ATTEMPTS):
+        if attempt:
+            time.sleep(RETRY_DELAY_SECONDS * attempt)
+        try:
+            response = session.get(f"{BASE_URL}/{path}", timeout=30, allow_redirects=True)
+            break
+        except requests.exceptions.ConnectionError:
+            if attempt == RETRY_ATTEMPTS - 1:
+                raise
     if "accessdenied" in response.url or response.status_code in (401, 403):
         # Session lapsed mid-run: re-login once if we hold credentials
         if not _retried and not os.environ.get("LEGACY_ADMIN_COOKIE") and login(session):

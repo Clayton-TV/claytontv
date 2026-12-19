@@ -3,6 +3,7 @@ observed form structure (input/textarea/select names verified in the
 authenticated recon of 2026-06-12; see data/legacy_rescue/lookups/README.md)."""
 
 import pytest
+import requests
 
 from catalogue.ingest.legacy import ingest_programmes
 from catalogue.ingest.live_admin import list_programme_ids, parse_meta_page, to_dump_record
@@ -316,3 +317,47 @@ def test_login_failure_is_loud(monkeypatch):
 
     with pytest.raises(live_admin.AdminAuthError):
         live_admin.login(S())
+
+
+class FlakyConnectionSession:
+    def __init__(self, failures):
+        self.failures = failures
+        self.attempts = 0
+
+    def get(self, url, **kwargs):
+        self.attempts += 1
+        if self.attempts <= self.failures:
+            raise requests.exceptions.ConnectionError(
+                "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+            )
+
+        class Response:
+            url = url
+            status_code = 200
+            text = "<html>ok</html>"
+
+            def raise_for_status(self):
+                pass
+
+        return Response()
+
+
+def test_fetch_retries_transient_connection_errors(monkeypatch):
+    from catalogue.ingest import live_admin
+
+    monkeypatch.setattr(live_admin, "RETRY_DELAY_SECONDS", 0)
+    session = FlakyConnectionSession(failures=2)
+
+    assert live_admin.fetch(session, "mediaProgramme.asp") == "<html>ok</html>"
+    assert session.attempts == 3
+
+
+def test_fetch_raises_after_persistent_connection_errors(monkeypatch):
+    from catalogue.ingest import live_admin
+
+    monkeypatch.setattr(live_admin, "RETRY_DELAY_SECONDS", 0)
+    session = FlakyConnectionSession(failures=3)
+
+    with pytest.raises(requests.exceptions.ConnectionError):
+        live_admin.fetch(session, "mediaProgramme.asp")
+    assert session.attempts == 3
